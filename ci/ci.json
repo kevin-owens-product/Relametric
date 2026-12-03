@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "timeout_minutes": 30,
+  "jobs": {
+    "verify-node22": {
+      "image": "node:22-bookworm",
+      "run": "ci/verify.sh"
+    },
+    "verify-node24": {
+      "image": "node:24-bookworm",
+      "run": "ci/verify.sh --browser"
+    }
+  }
+}
