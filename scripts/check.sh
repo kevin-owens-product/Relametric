@@ -19,11 +19,23 @@ if [ ! -f node_modules/.package-lock.json ]; then
   npm ci || { echo "npm ci failed"; exit 1; }
 fi
 
+# Each failing step's last lines are repeated at the end, so whoever reads only the tail
+# of this output (the Stop hook shows Claude the last 80 lines) still sees why it failed.
 failed=()
+tails=()
 run() {
   local name=$1; shift
   echo "== $name"
-  "$@" || failed+=("$name")
+  local out rc
+  out=$(mktemp)
+  "$@" 2>&1 | tee "$out"
+  rc=${PIPESTATUS[0]}
+  if [ "$rc" -ne 0 ]; then
+    failed+=("$name")
+    # TAP runners (node --test) print the failing test mid-output, so pull those blocks out too.
+    tails+=("--- $name ---" "$(grep -E -A15 '^ *not ok ' "$out" | head -n 30; tail -n 15 "$out")")
+  fi
+  rm -f "$out"
 }
 
 run "npm release metadata" node scripts/verify-npm-release.mjs
@@ -34,6 +46,8 @@ run "test:types (needs build)" npm run test:types
 run "build:demo" npm run build:demo
 
 if [ ${#failed[@]} -gt 0 ]; then
+  echo
+  printf '%s\n' "${tails[@]}"
   echo
   echo "Failed:"
   printf '  - %s\n' "${failed[@]}"
