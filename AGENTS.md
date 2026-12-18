@@ -40,6 +40,14 @@ Report commands actually run and any failures or unverified environments. Passin
 - Preserve positional data, exact numeric strings, provenance and completeness. Validate join grain and source mappings before aggregating.
 - Keep credentials, provider URLs, SQL and tenant binding on the server. Applications own authentication and authorization. Do not add an arbitrary query proxy.
 - Keep fictional observations, modeled scenarios and measured outcomes clearly distinguished. Visual motion must not fabricate records or evidence.
-- Never commit credentials, local data, dependency folders, generated builds, tarballs or generated source ZIPs.
+- Never commit credentials, local data, dependency folders, generated builds, tarballs or generated source ZIPs, because the repository is public.
 
 Consult [docs/ECOSYSTEM_REVIEW.md](docs/ECOSYSTEM_REVIEW.md) before claiming novelty: Cylynx already uses Motif for a related graph tool. Do not claim the name is available or that no alternatives exist. Use [docs/RELEASING.md](docs/RELEASING.md) for explicitly requested publishing work; preparing a build is not evidence of deployment.
+
+## Checks
+
+- `bash scripts/check.sh` runs the release metadata check, typecheck, unit tests, library build, consumer type test and site build on whatever Node is installed (22.16 or later). It leaves `npm run test:package` and the browser harnesses to ko-ci, so run those yourself for packaging or rendering changes.
+- The `verify` skill (`.claude/skills/verify/SKILL.md`) packs the library and uses it from a separate project, runs the WebGL browser harnesses with screenshots, and calls the local connector lab, including input that must be rejected. Follow it before calling a change done.
+- In cloud sessions, a Stop hook (`.claude/hooks/on-stop.sh`) runs `scripts/check.sh` each time Claude tries to finish and sends it back with the failures. It gives up after three failed tries, so failing code can still reach a pull request, where ko-ci runs the checks again. On a local machine the hook does nothing.
+- `.claude/settings.json` denies `npm publish` and other registry changes, starting workflows, creating releases and pushing tags, because publishing and the Pages deploy are the maintainer's decision and run only from GitHub Actions. It also blocks commands that throw away uncommitted work, force-pushes and merges (a person merges), and edits to the files that decide what passes: `.claude/`, `ci/`, `scripts/check.sh`, `REVIEW.md`, `.cursor/BUGBOT.md` and `.github/CODEOWNERS`.
+- `REVIEW.md` tells reviewers what counts as a serious bug here; `.cursor/BUGBOT.md` is a copy for Bugbot and has to match it.
