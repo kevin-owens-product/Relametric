@@ -14,7 +14,8 @@ Read [docs/INDEX.md](docs/INDEX.md) to select the relevant guide, [docs/ARCHITEC
 - Earlier connected workflow: `examples/connected/` (separate fixture/contracts).
 - Recipes: `examples/catalog.ts` and category folders; authoring: `examples/README.md`.
 - Connector landing pages: `connectors/content/*.ts`; regenerate with `npm run prepare:connectors`. Never edit generated HTML as the source of truth.
-- CI and publication: `.github/workflows/`, `scripts/`, `docs/RELEASING.md`.
+- Generated and ignored, never committed: `dist/`, `demo-dist/`, `connectors/index.html`, `connectors/*/index.html`, `public/llms.txt`, `public/LICENSE`, `public/THIRD_PARTY_NOTICES.md`, `public/relametric-social.png`, `public/examples/*.zip`. Edit the source each one is generated from (root `llms.txt`, for example).
+- CI and publication: `ci/`, `.github/workflows/`, `scripts/`, `docs/RELEASING.md`.
 
 ## Setup and checks
 
@@ -28,9 +29,19 @@ npm run build
 npm run test:types
 ```
 
+Run one test file with `npx tsx --test tests/foundations.test.ts`, or filter by name with `npx tsx --test --test-name-pattern="zero delta" tests/*.test.ts`. `npm run dev` serves the site at `http://127.0.0.1:5185` (gallery at `/examples/`) and regenerates the connector pages first.
+
 `test:types` needs the prior library build. For site, guide, archive or packaging changes, run `npm run build:demo` and `npm run test:package`. For rendering or interaction changes, install Chromium with `npx --no-install playwright install chromium`, then run `npm run test:browser`; the runner starts its own server. Also inspect changed views manually, including narrow layouts, reduced motion, controls and exports. See `docs/COMPATIBILITY.md` for harness routes. For documentation-only edits, verify links, source/API claims and applicable samples; run packaging checks when changing distributed documentation.
 
 Report commands actually run and any failures or unverified environments. Passing mock tests is not live-provider certification; a passing software-renderer test is not a device performance benchmark.
+
+## CI and publication
+
+- `ci/ci.json` defines two jobs that run `ci/verify.sh`: `verify-node22`, and `verify-node24` with `--browser`. They report as the commit statuses `ko-ci/verify-node22` and `ko-ci/verify-node24`. The script runs `node scripts/verify-npm-release.mjs`, `npm ci`, `typecheck`, `test`, `build`, `test:types`, `build:demo` and `test:package`; the browser leg adds `npx --no-install playwright install --with-deps chromium` and `test:browser`. Running `bash ci/verify.sh` locally is the closest reproduction.
+- `ci/verify.sh` mirrors the verify job in `.github/workflows/ci.yml`. Change both together. Read a commit's statuses to see which checks ran for it; do not assume a workflow file ran.
+- `scripts/verify-npm-release.mjs` fails unless `package.json`, `packages/connectors/package.json` and `package-lock.json` carry the same alpha version, with matching name, license, repository and `publishConfig`. A version bump touches all three.
+- The hosted gallery is the `demo-dist/` output of `npm run build:demo`, deployed by the manually dispatched `.github/workflows/pages.yml` from `main`. Merging to `main` does not update https://kevin-owens-product.github.io/Relametric/. Maintainers run deployments, tags and npm publication (`docs/RELEASING.md`, `docs/NPM_PUBLISHING.md`); do not start them unless asked.
+- `scripts/package-examples.py` puts `AGENTS.md`, `llms.txt` and the docs into the downloadable source ZIP served from the gallery, and `scripts/verify-source-archive.py` checks they are present. This file is therefore distributed publicly: keep it to what a contributor to this repository needs.
 
 ## Invariants
 
