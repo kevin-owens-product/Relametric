@@ -27,21 +27,13 @@
       "Bash(git push * refs/tags/*)",
       "Bash(git push * tag *)",
       "Edit(/.claude/hooks/**)",
-      "Write(/.claude/hooks/**)",
       "Edit(/.claude/settings.json)",
-      "Write(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
-      "Write(/.claude/settings.local.json)",
       "Edit(/scripts/check.sh)",
-      "Write(/scripts/check.sh)",
       "Edit(/ci/**)",
-      "Write(/ci/**)",
       "Edit(/REVIEW.md)",
-      "Write(/REVIEW.md)",
       "Edit(/.cursor/BUGBOT.md)",
-      "Write(/.cursor/BUGBOT.md)",
-      "Edit(/.github/CODEOWNERS)",
-      "Write(/.github/CODEOWNERS)"
+      "Edit(/.github/CODEOWNERS)"
     ]
   },
   "hooks": {
