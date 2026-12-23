@@ -1,0 +1,24 @@
+# Files that decide what passes, the release path and the published surface.
+/.claude/            @kevin-owens-product
+/.cursor/            @kevin-owens-product
+/.github/            @kevin-owens-product
+/ci/                 @kevin-owens-product
+/scripts/check.sh    @kevin-owens-product
+/REVIEW.md           @kevin-owens-product
+/AGENTS.md           @kevin-owens-product
+/CLAUDE.md           @kevin-owens-product
+/package.json                         @kevin-owens-product
+/package-lock.json                    @kevin-owens-product
+/packages/connectors/package.json     @kevin-owens-product
+
+# Release and publishing
+/scripts/                             @kevin-owens-product
+/docs/RELEASING.md                    @kevin-owens-product
+/docs/NPM_PUBLISHING.md               @kevin-owens-product
+/CHANGELOG.md                         @kevin-owens-product
+# Public API and the connector server boundary (credentials, tenant binding)
+/src/index.ts                         @kevin-owens-product
+/src/types.ts                         @kevin-owens-product
+/packages/connectors/src/server.ts    @kevin-owens-product
+/packages/connectors/src/gateway.ts   @kevin-owens-product
+/packages/connectors/src/http.ts      @kevin-owens-product
