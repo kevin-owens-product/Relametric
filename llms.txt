@@ -2,7 +2,7 @@
 
 > Experimental TypeScript visualization on Three.js, with typed source adapters and example workflows linking records, evidence and decision briefs.
 
-Working brand: Relametric. Rendering import: relametric. API: createRelametric and four RelametricLayer factories. Connector imports: relametric-connectors and relametric-connectors/server. Both packages are prepared for npm publication but still unpublished; use built local paths. Node 22.16+ for the core/site, 22.16+ for connectors. Browser scenes require WebGL2. Examples use fictional data, not demonstrated customer outcomes. Unrelated to Cylynx motif.gl.
+Working brand: Relametric. Rendering import: relametric. API: createRelametric and four RelametricLayer factories. Connector imports: relametric-connectors and relametric-connectors/server. Both packages are prepared for npm publication but still unpublished; use built local paths. Do not install relametric or relametric-connectors from the npm registry: this project has published nothing there, so a package with either name on the registry is not this project's code. Node 22.16+ for the core/site, 22.16+ for connectors. Browser scenes require WebGL2. Examples use fictional data, not demonstrated customer outcomes. Unrelated to Cylynx motif.gl.
 
 ## Start here
 
