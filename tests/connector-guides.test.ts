@@ -59,6 +59,7 @@ test('prerendered pages expose meaningful content, code and relative navigation 
     assert.ok(html.includes(`href="../../?outcome=${guide.outcome}&amp;source=${guide.slug}#decision-lab"`));
     assert.ok(html.includes('fictional JSON snapshots'));
     assert.ok(html.includes('prepared for npm publication but still unpublished'));
+    assert.ok(html.includes('Do not install relametric-connectors from the npm registry'), `${guide.slug}: the unclaimed registry name needs a warning`);
     assert.ok(html.includes('id="code-source"'));
     assert.ok(html.includes('id="code-result"'));
     assert.ok(!html.includes('id="panel-source" hidden'));

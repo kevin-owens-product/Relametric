@@ -6,6 +6,8 @@ The next candidate is `0.1.0-alpha.3`: `relametric` and `relametric-connectors`.
 
 On 2026-11-03, both public registry lookups returned E404 and `npm whoami` reported no authenticated account on the preparation machine. E404 is not a name reservation or a guarantee that npm will accept the name. An npm maintainer must authenticate and establish ownership at first publication. Do not put a token or one-time code in repository files or chat.
 
+A repeat lookup on 2026-12-31 returned E404 for both names again, so this project still holds neither name. Only the npm account that owns a name can keep it for this project; nothing in the repository can. Treat claiming both names as the next release step: run the first publication below, or, if the alpha is not ready, publish a minimal placeholder version of each name from the maintainer account. Until then `llms.txt` and every connector guide warn readers against a registry install; `tests/npm-release.test.ts` and `tests/connector-guides.test.ts` keep that warning in place.
+
 The repository is `kevin-owens-product/Relametric`; Pages is now <https://kevin-owens-product.github.io/Relametric/>. Old release records preserve their original addresses. Updating the git remote does not rename your local folder.
 
 ## Validate and pack
@@ -64,4 +66,4 @@ Publication of two packages is not atomic. If one succeeds and the other fails, 
 
 Check both exact versions and dist-tags with `npm view`, then install both registry packages and `three@0.180.0` in a fresh consumer. Repeat the declaration/import checks and a browser scene smoke check. Confirm provenance on npm for CI-published versions and verify the alpha tag has not changed `latest`.
 
-Only after registry verification should the quickstart switch to registry install commands. Publish GitHub release notes for the new tag, attach matching artifacts/checksums, update the changelog, and deploy Pages through its workflow. Record exact registry URLs, commit, checks and remaining provider-certification limits. See [the release checklist](RELEASING.md).
+Only after registry verification should the quickstart switch to registry install commands. In the same change, remove the registry warning from `llms.txt` and the guide template in `connectors/render.ts`, and update the two tests that check it. Publish GitHub release notes for the new tag, attach matching artifacts/checksums, update the changelog, and deploy Pages through its workflow. Record exact registry URLs, commit, checks and remaining provider-certification limits. See [the release checklist](RELEASING.md).

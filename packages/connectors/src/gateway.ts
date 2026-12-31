@@ -14,7 +14,10 @@ export interface RegisteredOperation<Query = any> {
 }
 export interface GatewayOptions {
   operations: Record<string, RegisteredOperation>;
-  /** Authenticate and authorize every operation/page. Return null to deny access. */
+  /**
+   * Authenticate and authorize every operation/page. Return null to deny access.
+   * Runs before the operation name is looked up, so `operation` can be a name that is not registered: deny what you do not recognize.
+   */
   authorize(request: Request, operation: string): Promise<AccessContext | null> | AccessContext | null;
   timeoutMs?: number;
 }
@@ -57,11 +60,12 @@ export function createConnectorGateway(config: GatewayOptions): (request: Reques
       return await runRead({ timeoutMs: config.timeoutMs ?? 30000, signal: request.signal }, async scope => {
       const input = await body(request, scope.signal);
       if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !['operation', 'parameters', 'limit', 'cursor'].includes(key)) || typeof input.operation !== 'string') throw new ConnectorError('INVALID_REQUEST', 'Invalid operation request.');
-      const operation = operations.get(input.operation);
-      if (!operation) return reply({ error: { code: 'UNKNOWN_OPERATION', message: 'Unknown operation.' } }, 404);
+      // Authorize first: a caller without access must not learn which operation names are registered.
       const access = await config.authorize(request, input.operation);
       scope.signal.throwIfAborted();
       if (!access || typeof access.subject !== 'string' || !access.subject) return reply({ error: { code: 'FORBIDDEN', message: 'Access denied.' } }, 403);
+      const operation = operations.get(input.operation);
+      if (!operation) return reply({ error: { code: 'UNKNOWN_OPERATION', message: 'Unknown operation.' } }, 404);
       const values = parameters(input.parameters ?? {}, operation.parameters);
       const limit = input.limit ?? operation.maxPageSize ?? 1000;
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > (operation.maxPageSize ?? 1000)) throw new ConnectorError('INVALID_LIMIT', 'The page size exceeds the registered operation limit.');

@@ -93,6 +93,8 @@ JSON snapshots copy the supplied fields and values at construction and copy retu
 
 The gateway requires an `authorize` callback and invokes it for every operation and continuation request. The application must authenticate the request, authorize that operation, and bind its tenant or other access scope. Parameter validation and cursor validation do not replace authorization.
 
+The gateway calls `authorize` before it checks whether the requested operation is registered, so the callback can receive a name that is not registered. Deny any name it does not recognize. A request the callback denies gets the same `403 FORBIDDEN` answer whatever name it asked for; only a caller the callback admits is told `404 UNKNOWN_OPERATION`. Because every attempt reaches the callback, logging or throttling done there also sees requests for names that do not exist.
+
 This server example assumes your application supplies `readOnlyPgPool`, `authenticateSession`, and `canReadAnalytics`:
 
 ```ts

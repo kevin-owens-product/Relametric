@@ -38,3 +38,10 @@ test('npm release guard rejects inconsistent metadata and unauthorized publishin
     assert.notEqual(run({ RELAMETRIC_PUBLISH: 'true', GITHUB_REPOSITORY: 'kevin-owens-product/Relametric', GITHUB_REF: 'refs/heads/main' }).status, 0);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
+
+test('the agent index warns that registry packages with the unpublished names are not this project', () => {
+  const summary = readFileSync('llms.txt', 'utf8').split('\n').find(line => line.startsWith('Working brand:')) ?? '';
+  assert.match(summary, /still unpublished; use built local paths\./);
+  assert.match(summary, /Do not install relametric or relametric-connectors from the npm registry: [^.]*not this project's code\./);
+  assert.doesNotMatch(readFileSync('llms.txt', 'utf8'), /npm (?:install|i|add) relametric/);
+});
