@@ -18,6 +18,7 @@
 - Add six repository-root product images, a visual README, a media kit, social preview metadata and native-share/copy-link controls.
 - Unify site navigation and outcome journeys; open all gallery recipes in Playground and carry source-guide context across handoffs.
 - Keep alpha.2 release tags and artifacts unchanged.
+- Connector gateway: call `authorize` before checking the operation name. A denied caller now gets `403 FORBIDDEN` for registered and unregistered names alike, and the callback can receive unregistered names.
 
 ## 0.1.0-alpha.2 — 2026-11-02
 

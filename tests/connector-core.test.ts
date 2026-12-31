@@ -130,6 +130,22 @@ test('gateway requires authorization and rejects arbitrary SQL, source URLs, and
   assert.throws(() => createConnectorGateway({ operations: {}, authorize: undefined as any }), /authorization/);
 });
 
+test('gateway authorizes a request before it says whether the operation is registered', async () => {
+  const calls: [string, string][] = [];
+  const gateway = createConnectorGateway({ authorize(request, operation) { const user = request.headers.get('x-test-subject') ?? ''; calls.push([user, operation]); return user ? { subject: user } : null; }, operations: {
+    customers: { connector: snapshot(), parameters: {}, query: () => undefined },
+  } });
+  const send = (operation: string, user = '') => gateway(new Request('https://app.test/api/relametric', { method: 'POST', headers: { 'content-type': 'application/json', ...(user && { 'x-test-subject': user }) }, body: JSON.stringify({ operation }) }));
+  const describe = async (response: Response) => ({ status: response.status, headers: [...response.headers].sort(), body: await response.text() });
+  const registered = await describe(await send('customers')), unregistered = await describe(await send('invoices'));
+  assert.equal(registered.status, 403); assert.equal(JSON.parse(registered.body).error.code, 'FORBIDDEN');
+  assert.deepEqual(unregistered, registered, 'a caller without access gets one answer for every operation name');
+  assert.deepEqual(calls, [['', 'customers'], ['', 'invoices']], 'the application sees each attempt, including unregistered names');
+  const unknown = await send('invoices', 'alice');
+  assert.equal(unknown.status, 404); assert.equal((await unknown.json()).error.code, 'UNKNOWN_OPERATION');
+  assert.equal((await send('customers', 'alice')).status, 200);
+});
+
 test('gateway binds continuation to authorized subject, operation and validated parameters', async () => {
   const { request, seen, authorizations } = setupGateway();
   const query = { operation: 'customers', parameters: { segment: 'all' }, limit: 1 };
